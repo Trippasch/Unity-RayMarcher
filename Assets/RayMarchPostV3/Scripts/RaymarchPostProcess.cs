@@ -101,6 +101,8 @@ public sealed class RaymarchPostProcess : PostProcessEffectSettings
     public IntParameter iterationsBox = new IntParameter { };
     [Range(0f, 0.1f)]
     public FloatParameter boxBreathe = new FloatParameter { };
+    [Range(0.1f, 20f)]
+    public FloatParameter mandelboxBounds = new FloatParameter { value = 4.0f };
     public Vector4Parameter mandelbox = new Vector4Parameter { };
 
     [Header("Compute Shader")]
@@ -275,6 +277,7 @@ public sealed class RaymarchPostProcessRenderer : PostProcessEffectRenderer<Raym
             sheet.properties.SetFloat("_MinRadius2", settings.minRadius2);
             sheet.properties.SetInt("_IterationsBox", settings.iterationsBox);
             sheet.properties.SetFloat("_BoxBreathe", settings.boxBreathe);
+            sheet.properties.SetFloat("_MandelboxBounds", settings.mandelboxBounds);
             sheet.properties.SetVector("_Mandelbox", settings.mandelbox);
         }
 

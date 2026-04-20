@@ -146,6 +146,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   boxGradient:
@@ -177,6 +178,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   mandelGradient:
@@ -208,6 +210,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   colorIntensity:
@@ -297,6 +300,9 @@ MonoBehaviour:
   boxBreathe:
     overrideState: 0
     value: 0
+  mandelboxBounds:
+    overrideState: 0
+    value: 4
   mandelbox:
     overrideState: 0
     value: {x: 0, y: 0, z: 0, w: 0}
@@ -368,7 +374,7 @@ MonoBehaviour:
     value: {r: 0.8396226, g: 0.7243288, b: 0.34456214, a: 1}
   lightIntensity:
     overrideState: 1
-    value: 10
+    value: 15
   shadowIntensity:
     overrideState: 0
     value: 1.12
@@ -404,10 +410,10 @@ MonoBehaviour:
     value: {r: 0.5324265, g: 0.16313633, b: 0.735849, a: 0}
   dichromaticColorMaj:
     overrideState: 1
-    value: {r: 0.14901961, g: 0.14509805, b: 0.05882353, a: 0}
+    value: {r: 0.20754719, g: 0.17533506, b: 0.12433251, a: 0}
   dichromaticColorMin:
     overrideState: 1
-    value: {r: 0.07058824, g: 0.17254902, b: 0.023529412, a: 0}
+    value: {r: 0.2087565, g: 0.2735849, b: 0.19486472, a: 0}
   sphereGradient:
     overrideState: 0
     value:
@@ -437,6 +443,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   boxGradient:
@@ -468,6 +475,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   mandelGradient:
@@ -499,6 +507,7 @@ MonoBehaviour:
       atime6: 0
       atime7: 0
       m_Mode: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 8
       m_NumAlphaKeys: 2
   colorIntensity:
@@ -586,8 +595,11 @@ MonoBehaviour:
     overrideState: 1
     value: 8
   boxBreathe:
+    overrideState: 0
+    value: 0.0732
+  mandelboxBounds:
     overrideState: 1
-    value: 0
+    value: 10
   mandelbox:
     overrideState: 1
     value: {x: 0, y: 0, z: 0, w: 1}

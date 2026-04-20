@@ -82,6 +82,7 @@
             uniform float _MinRadius2;
             uniform int _IterationsBox;
             uniform float _BoxBreathe;
+            uniform float _MandelboxBounds;
             uniform float4 _Mandelbox;
 
             uniform float glowBox = 0;
@@ -134,8 +135,20 @@
                 return combine2;
             }
 
+            float3 ToMandelboxSpace(float3 p)
+            {
+                return (p * _Mandelbox.w) - _Mandelbox.xyz;
+            }
+
+            float MandelboxBoundSDF(float3 mandelboxP)
+            {
+                float scale = max(abs(_Mandelbox.w), 0.0001);
+                return (length(mandelboxP) - _MandelboxBounds) / scale;
+            }
+
             float4 distanceField(float3 p, inout float trap, inout float4 trap4) {
 
+                trap4 = float4(10000, 10000, 10000, 10000);
                 if (_IsModulor)
                 {
                     // For Infinite planes and axis
@@ -147,26 +160,32 @@
                         float modZ = pMod1(p.z, _ModInterval.z);
                 }
 
-                float4 ground = float4(_GroundColor.rgb, sdPlane(p, float4(0, 1, 0, 0)));
-                float4 torus = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdTorus(p, _Torus.xyz, float2(_Torus.w, _Torus.w / 5.0)));
-                float4 boxSphere1 = boxSphere(p);
-                float4 sphere2 = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdSphere(BounceX3(RotateY(p, _DegreeRotate * _Time), _DegreeRotate * _Time), _Sphere2.xyz, _Sphere2.w));
-                float4 sphere3 = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdSphere(BounceX(RotateY(p, _DegreeRotate * _Time), _DegreeRotate * _Time), _Sphere3.xyz, _Sphere3.w));
-                float4 combineSpheres = opUS(sphere2, sphere3, _SphereSmooth);
-                float4 combine = opUS(boxSphere1, combineSpheres, _SphereSmooth);
-                float4 combine1 = opUS(combine, torus, _SphereSmooth);
+                // float4 ground = float4(_GroundColor.rgb, sdPlane(p, float4(0, 1, 0, 0)));
+                // float4 torus = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdTorus(p, _Torus.xyz, float2(_Torus.w, _Torus.w / 5.0)));
+                // float4 boxSphere1 = boxSphere(p);
+                // float4 sphere2 = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdSphere(BounceX3(RotateY(p, _DegreeRotate * _Time), _DegreeRotate * _Time), _Sphere2.xyz, _Sphere2.w));
+                // float4 sphere3 = float4(lerp(_SphereColor[_ColorIndexS].rgb, _SphereColor[_ColorIndexE].rgb, _T), sdSphere(BounceX(RotateY(p, _DegreeRotate * _Time), _DegreeRotate * _Time), _Sphere3.xyz, _Sphere3.w));
+                // float4 combineSpheres = opUS(sphere2, sphere3, _SphereSmooth);
+                // float4 combine = opUS(boxSphere1, combineSpheres, _SphereSmooth);
+                // float4 combine1 = opUS(combine, torus, _SphereSmooth);
                 
-                float4 mandelbulb = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), mandelbulbSDF(RotateX(RotateY((p * _Mandelbulb.w) - _Mandelbulb.xyz, _DegreeRotate * _Time), _DegreeRotate * _Time), trap4, _Power, _Iterations, glowBulb));
-                float4 mandelbox = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), mandelboxSDF((p * _Mandelbox.w) - _Mandelbox.xyz, _ScaleBox, _IterationsBox, _FixedRadius2, _MinRadius2, _FoldingLimit, trap, glowBox, _BoxBreathe, _MyTime));
-                float4 hartver = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), hartverdrahtet(p));
-                float4 kaleido = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), kaleidoscopic_IFS(p));
-                float4 kleinian = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), pseudo_kleinian(p));
-                float4 knightyan = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), pseudo_knightyan(p));
-                float4 tglad = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), tglad_formula(p));
+                // float4 mandelbulb = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), mandelbulbSDF(RotateX(RotateY((p * _Mandelbulb.w) - _Mandelbulb.xyz, _DegreeRotate * _Time), _DegreeRotate * _Time), trap4, _Power, _Iterations, glowBulb));
+                float3 mandelboxP = ToMandelboxSpace(p);
+                float mandelboxBound = MandelboxBoundSDF(mandelboxP);
+                if (mandelboxBound > 0.0)
+                {
+                    return float4(0.0, 0.0, 0.0, mandelboxBound);
+                }
+                float4 mandelbox = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), mandelboxSDF(mandelboxP, _ScaleBox, _IterationsBox, _FixedRadius2, _MinRadius2, _FoldingLimit, trap, glowBox, _BoxBreathe, _MyTime));
+                // float4 hartver = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), hartverdrahtet(p));
+                // float4 kaleido = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), kaleidoscopic_IFS(p));
+                // float4 kleinian = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), pseudo_kleinian(p));
+                // float4 knightyan = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), pseudo_knightyan(p));
+                // float4 tglad = float4(lerp(_MandelColor[_ColorIndexS].rgb, _MandelColor[_ColorIndexE].rgb, _T), tglad_formula(p));
 
                 // return opU(ground, min(combine1, 1.0));
                 // return min(mandelbulb, 1.0);
-                return min(mandelbox, 1.0);
+                return mandelbox;
             }
 
             float3 getNormal(float3 p)

@@ -151,10 +151,10 @@ public class SFPSC_GrapplingHook : MonoBehaviour
     private IEnumerator Decelerate()
     {
         WaitForEndOfFrame wfeof = new WaitForEndOfFrame();
-        max = deceleratingTime * Mathf.Clamp01(targetDistance / 10.0f) * Mathf.Clamp01(rb.velocity.magnitude / 30.0f);
+        max = deceleratingTime * Mathf.Clamp01(targetDistance / 10.0f) * Mathf.Clamp01(rb.linearVelocity.magnitude / 30.0f);
         for (; decelerateTimer < max; decelerateTimer += Time.deltaTime)
         {
-            rb.AddForce(-rb.velocity.normalized * deceleration * (1.0f - decelerateTimer / max) * Mathf.Clamp01(rb.velocity.sqrMagnitude / 400.0f) * Time.deltaTime, ForceMode.Acceleration);
+            rb.AddForce(-rb.linearVelocity.normalized * deceleration * (1.0f - decelerateTimer / max) * Mathf.Clamp01(rb.linearVelocity.sqrMagnitude / 400.0f) * Time.deltaTime, ForceMode.Acceleration);
             yield return wfeof;
         }
         decelerateTimer = 0.0f;
@@ -172,7 +172,7 @@ public class SFPSC_GrapplingHook : MonoBehaviour
         rope.segments = (int)((targetDistance / maxGrappleDistance) * segments);
         dir = (location.position - transform.position).normalized;
         
-        rb.velocity = Vector3.Lerp(rb.velocity, dir * maximumSpeed * Mathf.Clamp01(targetDistance / (4.0f * distanceToStop)), Time.deltaTime);
+        rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, dir * maximumSpeed * Mathf.Clamp01(targetDistance / (4.0f * distanceToStop)), Time.deltaTime);
 
         // Rope updating
         rope.UpdateStart(transform.position);

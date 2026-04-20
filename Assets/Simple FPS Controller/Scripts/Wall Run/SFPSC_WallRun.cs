@@ -85,7 +85,7 @@ public class SFPSC_WallRun : MonoBehaviour
     {
         wallRunning = true;
         t = t1;
-        rb.velocity = new Vector3(rb.velocity.x, t, rb.velocity.z);
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, t, rb.linearVelocity.z);
     }
 
     private void StopWallRunning()
@@ -115,13 +115,13 @@ public class SFPSC_WallRun : MonoBehaviour
 
         if (t >= 0.0f)
         {
-            rb.velocity = new Vector3(rb.velocity.x, t, rb.velocity.z);
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, t, rb.linearVelocity.z);
             t -= multiplier * Time.fixedDeltaTime;
         }
 
-        mag = new Vector2(rb.velocity.x, rb.velocity.z).magnitude;
+        mag = new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).magnitude;
         if (mag < minSpeedWhenAttached)
-            rb.velocity = new Vector3(rb.velocity.x / mag, rb.velocity.y / minSpeedWhenAttached, rb.velocity.z / mag) * minSpeedWhenAttached;
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x / mag, rb.linearVelocity.y / minSpeedWhenAttached, rb.linearVelocity.z / mag) * minSpeedWhenAttached;
 
         // if the player somehow calls Shake(...) method on the FPSCamera script it is going to set the rotZ to 0 and there
         // is no way to inform the player that he is on a wall so we constantly set the rotZ to the angle

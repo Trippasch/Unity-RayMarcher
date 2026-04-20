@@ -10,7 +10,7 @@ public class TimerScript : MonoBehaviour
 
     void Start()
     {
-        postProcess = GameObject.FindObjectOfType<RaymarchPostProcess>();
+        postProcess = GameObject.FindFirstObjectByType<RaymarchPostProcess>();
         startTime = Time.time;
         len = postProcess.sphereColorVector.Length;
     }

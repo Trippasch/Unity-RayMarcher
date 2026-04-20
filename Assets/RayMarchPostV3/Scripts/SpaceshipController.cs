@@ -57,7 +57,7 @@ public class SpaceshipController : MonoBehaviour
         //Transform the vector3 to local space
         moveDirection = transform.TransformDirection(moveDirection);
         //Set the velocity, so you can move
-        r.velocity = new Vector3(moveDirection.x, moveDirection.y, moveDirection.z);
+        r.linearVelocity = new Vector3(moveDirection.x, moveDirection.y, moveDirection.z);
 
         //Camera follow
         mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, cameraPosition.position, Time.deltaTime * cameraSmooth);

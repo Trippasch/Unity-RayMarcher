@@ -80,8 +80,8 @@ public class SFPSC_PlayerMovement : MonoBehaviour
             // I recieved several messages that there are some bugs and I found out that the ground check is not working properly
             // so I made this one. It's faster and all it needs is the velocity of the rigidbody in two frames.
             // It works pretty well!
-            isGrounded = (Mathf.Abs(rb.velocity.y - prevY) < .1f) && (Physics.OverlapSphere(groundChecker.position, groundCheckerDist).Length > 1); // > 1 because it also counts the player
-            prevY = rb.velocity.y;
+            isGrounded = (Mathf.Abs(rb.linearVelocity.y - prevY) < .1f) && (Physics.OverlapSphere(groundChecker.position, groundCheckerDist).Length > 1); // > 1 because it also counts the player
+            prevY = rb.linearVelocity.y;
         }
 
         // Input
@@ -89,7 +89,7 @@ public class SFPSC_PlayerMovement : MonoBehaviour
         hInput = Input.GetAxisRaw("Horizontal");
 
         // Clamping speed
-        rb.velocity = ClampMag(rb.velocity, maximumPlayerSpeed);
+        rb.linearVelocity = ClampMag(rb.linearVelocity, maximumPlayerSpeed);
 
         if (!enableMovement)
             return;
@@ -105,12 +105,12 @@ public class SFPSC_PlayerMovement : MonoBehaviour
                 Invoke("UnblockJump", jumpCooldown);
             }
             // Ground controller
-            rb.velocity = Vector3.Lerp(rb.velocity, inputForce, changeInStageSpeed * Time.fixedDeltaTime);
+            rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, inputForce, changeInStageSpeed * Time.fixedDeltaTime);
         }
         else
         {
             // Air control
-            rb.velocity = ClampSqrMag(rb.velocity + inputForce * Time.fixedDeltaTime, rb.velocity.sqrMagnitude);
+            rb.linearVelocity = ClampSqrMag(rb.linearVelocity + inputForce * Time.fixedDeltaTime, rb.linearVelocity.sqrMagnitude);
         }
 
         // Apply Gravity

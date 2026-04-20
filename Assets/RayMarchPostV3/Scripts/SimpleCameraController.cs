@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace UnityTemplateProjects
 {
@@ -79,27 +80,29 @@ namespace UnityTemplateProjects
         Vector3 GetInputTranslationDirection()
         {
             Vector3 direction = new Vector3();
-            if (Input.GetKey(KeyCode.W))
+            var kb = Keyboard.current;
+
+            if (kb.wKey.isPressed)
             {
                 direction += Vector3.forward * 0.1f;
             }
-            if (Input.GetKey(KeyCode.S))
+            if (kb.sKey.isPressed)
             {
                 direction += Vector3.back * 0.1f;
             }
-            if (Input.GetKey(KeyCode.A))
+            if (kb.aKey.isPressed)
             {
                 direction += Vector3.left * 0.1f;
             }
-            if (Input.GetKey(KeyCode.D))
+            if (kb.dKey.isPressed)
             {
                 direction += Vector3.right * 0.1f;
             }
-            if (Input.GetKey(KeyCode.Q))
+            if (kb.qKey.isPressed)
             {
                 direction += Vector3.down * 0.1f;
             }
-            if (Input.GetKey(KeyCode.E))
+            if (kb.eKey.isPressed)
             {
                 direction += Vector3.up * 0.1f;
             }
@@ -109,31 +112,31 @@ namespace UnityTemplateProjects
         void Update()
         {
             // Exit Sample  
-            if (Input.GetKey(KeyCode.Escape))
+            if (Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 Application.Quit();
-				#if UNITY_EDITOR
-				UnityEditor.EditorApplication.isPlaying = false; 
-				#endif
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false; 
+#endif
             }
 
             // Hide and lock cursor when right mouse button pressed
-            if (Input.GetMouseButtonDown(1))
+            if (Mouse.current.rightButton.wasPressedThisFrame)
             {
                 Cursor.lockState = CursorLockMode.Locked;
             }
 
             // Unlock and show cursor when right mouse button released
-            if (Input.GetMouseButtonUp(1))
+            if (Mouse.current.rightButton.wasReleasedThisFrame)
             {
                 Cursor.visible = true;
                 Cursor.lockState = CursorLockMode.None;
             }
 
             // Rotation
-            if (Input.GetMouseButton(1))
+            if (Mouse.current.rightButton.isPressed)
             {
-                var mouseMovement = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y") * (invertY ? 1 : -1));
+                var mouseMovement = new Vector2(Mouse.current.delta.ReadValue().x * 0.05f, Mouse.current.delta.ReadValue().y * 0.05f * (invertY ? 1 : -1));
                 
                 var mouseSensitivityFactor = mouseSensitivityCurve.Evaluate(mouseMovement.magnitude);
 
@@ -145,13 +148,13 @@ namespace UnityTemplateProjects
             var translation = GetInputTranslationDirection() * Time.deltaTime;
 
             // Speed up movement when shift key held
-            if (Input.GetKey(KeyCode.LeftShift))
+            if (Keyboard.current.leftShiftKey.isPressed)
             {
                 translation *= 10.0f;
             }
             
             // Modify movement by a boost factor (defined in Inspector and modified in play mode through the mouse scroll wheel)
-            boost += Input.mouseScrollDelta.y * 0.2f;
+            boost += Mouse.current.scroll.ReadValue().y * 0.2f;
             translation *= Mathf.Pow(2.0f, boost);
 
             m_TargetCameraState.Translate(translation);

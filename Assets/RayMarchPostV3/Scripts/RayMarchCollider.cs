@@ -20,7 +20,7 @@ public class RayMarchCollider : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {   
-        cam = GameObject.FindObjectOfType<RaymarchPostProcess>();
+        cam = GameObject.FindFirstObjectByType<RaymarchPostProcess>();
         df = GetComponent<DistanceFunctions>();
         colRadius = GetComponent<SphereCollider>().radius;
         colliders = PointsOnSphere(nrPoints, colRadius * colliderOffset);
@@ -55,7 +55,15 @@ public class RayMarchCollider : MonoBehaviour
         // Mandelbox
         if (cam.isMandelbox.value)
         {
-            dist = df.mandelboxSDF((p * cam.mandelbox.value.w) - new Vector3(cam.mandelbox.value.x, cam.mandelbox.value.y, cam.mandelbox.value.z), cam.scaleBox.value, cam.iterationsBox.value, cam.fixedRadius2.value, cam.minRadius2.value, cam.foldingLimit.value, cam.boxBreathe.value, cam.myTime);
+            Vector3 mandelboxP = (p * cam.mandelbox.value.w) - new Vector3(cam.mandelbox.value.x, cam.mandelbox.value.y, cam.mandelbox.value.z);
+            float scale = Mathf.Max(Mathf.Abs(cam.mandelbox.value.w), 0.0001f);
+            float bound = (mandelboxP.magnitude - cam.mandelboxBounds.value) / scale;
+            if (bound > 0f)
+            {
+                return bound;
+            }
+
+            dist = df.mandelboxSDF(mandelboxP, cam.scaleBox.value, cam.iterationsBox.value, cam.fixedRadius2.value, cam.minRadius2.value, cam.foldingLimit.value, cam.boxBreathe.value, cam.myTime);
         }
 
         return dist;
