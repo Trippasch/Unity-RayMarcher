@@ -1,0 +1,72 @@
+{
+    "name": "QuestFlight",
+    "maps": [
+        {
+            "name": "Quest Flight",
+            "id": "911a651c-f970-4748-a130-ddafab605d90",
+            "actions": [
+                { "name": "Throttle", "type": "Value", "id": "f938a84a-a7ae-4e79-8464-d61123ed2df9", "expectedControlType": "Axis", "processors": "AxisDeadzone(min=0.12)", "interactions": "", "initialStateCheck": true },
+                { "name": "Roll", "type": "Value", "id": "a0104640-796b-42a3-830e-fc0665df728f", "expectedControlType": "Axis", "processors": "AxisDeadzone(min=0.12)", "interactions": "", "initialStateCheck": true },
+                { "name": "Yaw", "type": "Value", "id": "929ed310-25f6-4126-8336-6a7fd6b515a1", "expectedControlType": "Axis", "processors": "AxisDeadzone(min=0.12)", "interactions": "", "initialStateCheck": true },
+                { "name": "Pitch", "type": "Value", "id": "7b244f73-d0ae-4623-b21a-109f05102a11", "expectedControlType": "Axis", "processors": "AxisDeadzone(min=0.12)", "interactions": "", "initialStateCheck": true },
+                { "name": "Boost", "type": "Value", "id": "cc599dba-ce3d-4672-be77-64182e580656", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Brake", "type": "Value", "id": "2c6b0921-a455-4169-a866-5446cf23d387", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "", "id": "54ff8353-aa57-469c-a22d-b871b9b90692", "path": "<XRController>{LeftHand}/primary2DAxis/y", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Throttle", "isComposite": false, "isPartOfComposite": false },
+                { "name": "Positive", "id": "04d9882a-9107-4581-aa33-b8b4429d2290", "path": "<Keyboard>/w", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Throttle", "isComposite": false, "isPartOfComposite": false },
+                { "name": "Negative", "id": "5503f3a7-af81-427c-8d2b-5f660ff31145", "path": "<Keyboard>/s", "interactions": "", "processors": "Scale(factor=-1)", "groups": "Keyboard", "action": "Throttle", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a7886267-ed33-4723-821b-5238ba1275e5", "path": "<XRController>{LeftHand}/primary2DAxis/x", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Roll", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "3751cce0-3e9f-457d-8c3f-b5ddc7e48ec5", "path": "<Keyboard>/q", "interactions": "", "processors": "Scale(factor=-1)", "groups": "Keyboard", "action": "Roll", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "345b3f4b-a43f-40f3-87db-1565a8e4f8a2", "path": "<Keyboard>/e", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Roll", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5a23ed92-bae9-4223-8fc6-ce0af9fa68ce", "path": "<XRController>{RightHand}/primary2DAxis/x", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Yaw", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "a676c440-f815-4a28-a020-10b3f82f2e57", "path": "<Keyboard>/d", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Yaw", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "1c057343-cae7-46c2-89d6-1965ffc07128", "path": "<Keyboard>/a", "interactions": "", "processors": "Scale(factor=-1)", "groups": "Keyboard", "action": "Yaw", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "783c93af-af63-441b-84f9-9146e0058d37", "path": "<XRController>{RightHand}/primary2DAxis/y", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Pitch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "4c7efb30-5b72-4435-b155-145f1e2718be", "path": "<Keyboard>/upArrow", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Pitch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "fd490eb3-0ac8-443c-bf73-c40f22642962", "path": "<Keyboard>/downArrow", "interactions": "", "processors": "Scale(factor=-1)", "groups": "Keyboard", "action": "Pitch", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5137ca56-4f50-4b81-bf5c-d33c359f51c4", "path": "<XRController>{RightHand}/trigger", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Boost", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "cd0fb0bc-aa19-467e-b3fa-69c8b6710986", "path": "<Keyboard>/leftShift", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Boost", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "13d07451-2389-4342-9538-2df3f5b2d765", "path": "<XRController>{LeftHand}/trigger", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Brake", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "b239680f-f1f8-47bc-b2ef-525309c1503f", "path": "<Keyboard>/space", "interactions": "", "processors": "", "groups": "Keyboard", "action": "Brake", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "XR Tracking",
+            "id": "e3409960-52f5-4381-a3b4-f6d88ece3c38",
+            "actions": [
+                { "name": "Head Position", "type": "Value", "id": "ef8fb1f2-d204-45e6-aa0b-4d389451fa5c", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Head Rotation", "type": "Value", "id": "6a95003d-f73d-4f6c-b4ff-b0921e832e59", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Left Position", "type": "Value", "id": "af37a80b-56b7-4430-adb4-61abe348c890", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Left Rotation", "type": "Value", "id": "cd0fbeb4-1a4b-42e2-9778-9ac739b47af7", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Right Position", "type": "Value", "id": "8d30ccb0-29dc-4308-b147-121865dc74ce", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Right Rotation", "type": "Value", "id": "04a8d31b-f268-4d9f-ae96-311bc8a5ed8f", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "", "id": "b67f5630-41ca-49e5-973e-a4a947e71dc0", "path": "<XRHMD>/centerEyePosition", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Head Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "cc8446ef-265d-42da-b7d8-a209e9484c78", "path": "<XRHMD>/centerEyeRotation", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Head Rotation", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "aee724bd-ee1a-4a0e-a981-3aa36e486c33", "path": "<XRController>{LeftHand}/devicePosition", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Left Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "682005e4-f72a-4271-a0f1-f51a2f95acd8", "path": "<XRController>{LeftHand}/deviceRotation", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Left Rotation", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "e512c057-3552-4ef9-910f-2fdf9c735943", "path": "<XRController>{RightHand}/devicePosition", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Right Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "dc0b7ff3-da80-4925-8bcd-6f8bb860f4ab", "path": "<XRController>{RightHand}/deviceRotation", "interactions": "", "processors": "", "groups": "OpenXR", "action": "Right Rotation", "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": [
+        {
+            "name": "OpenXR",
+            "bindingGroup": "OpenXR",
+            "devices": [
+                { "devicePath": "<XRHMD>", "isOptional": false, "isOR": false },
+                { "devicePath": "<XRController>", "isOptional": false, "isOR": false }
+            ]
+        },
+        {
+            "name": "Keyboard",
+            "bindingGroup": "Keyboard",
+            "devices": [
+                { "devicePath": "<Keyboard>", "isOptional": false, "isOR": false }
+            ]
+        }
+    ]
+}

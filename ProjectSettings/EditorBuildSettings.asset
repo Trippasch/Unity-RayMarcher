@@ -6,6 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Quest3PCVR/Quest3PCVR.unity
+    guid: 5657fb75405731a4e9b211d21a426580
+  - enabled: 0
     path: Assets/RayMarchPostV3/Scenes/RaymarchScene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: ae6b5d27c80386a4faebcc82327bc87a,
+      type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 8bf8a3a180249904c86984643ea34f51,
+      type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 44db1bdb8af2a60489e2dbff63f3a978,
+      type: 2}
+  m_UseUCBPForAssetBundles: 0

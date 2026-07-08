@@ -11,6 +11,9 @@ EditorUserSettings:
     RecentlyUsedSceneGuid-1:
       value: 5a5757560101590a5d0c0e24427b5d44434e4c7a7b7a23677f2b4565b7b5353a
       flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 5607015103575e0e595e597543725e44134e1a787d7922627c284961b4b56c68
+      flags: 0
     RecentlyUsedScenePath-0:
       value: 22424703114646690c1721230220572019040c1c7f67153328271820add23521efe624eaef093c393707a1290a371526
       flags: 0
@@ -31,4 +34,6 @@ EditorUserSettings:
   m_VCHierarchyOverlayIcons: 1
   m_VCOtherOverlayIcons: 1
   m_VCAllowAsyncUpdate: 0
+  m_VCScanLocalPackagesOnConnect: 1
   m_ArtifactGarbageCollection: 1
+  m_CompressAssetsOnImport: 1

@@ -1,12 +1,13 @@
 using UnityEngine;
-using UnityEngine.Rendering.PostProcessing;
 
-[RequireComponent(typeof(PostProcessVolume))]
-public class FractalAudioDriver : MonoBehaviour
+[RequireComponent(typeof(RaymarchController))]
+public sealed class FractalAudioDriver : MonoBehaviour
 {
+    [SerializeField] private RaymarchController raymarch;
+
     [Header("Smoothing")]
     [SerializeField] private float fractalResponseSpeed = 10.0f;
-    [SerializeField] private float postFxResponseSpeed = 14.0f;
+    [SerializeField] private float colorResponseSpeed = 14.0f;
 
     [Header("Fractal")]
     [SerializeField] private float kickScaleAmount = 0.45f;
@@ -21,23 +22,23 @@ public class FractalAudioDriver : MonoBehaviour
     [SerializeField] private float energyLightAmount = 0.8f;
     [SerializeField] private float energyBeatLightAmount = 0.5f;
 
-    [Header("Bloom")]
-    [SerializeField] private float kickBloomAmount = 2.0f;
-    [SerializeField] private float onsetBloomAmount = 1.2f;
-    [SerializeField] private float highBloomAmount = 0.5f;
-    [SerializeField] private float kickBeatBloomAmount = 1.5f;
-    [SerializeField] private float snareBeatBloomAmount = 0.9f;
+    [Header("Shader Glow")]
+    [SerializeField] private float kickGlowAmount = 0.8f;
+    [SerializeField] private float onsetGlowAmount = 0.55f;
+    [SerializeField] private float highGlowAmount = 0.25f;
+    [SerializeField] private float kickBeatGlowAmount = 0.65f;
+    [SerializeField] private float snareBeatGlowAmount = 0.4f;
 
-    [Header("Color")]
+    [Header("Shader Color")]
     [SerializeField] private float energyExposureAmount = 0.9f;
     [SerializeField] private float onsetExposureAmount = 0.5f;
-    [SerializeField] private float highSaturationAmount = 20.0f;
-    [SerializeField] private float airSaturationAmount = 12.0f;
-    [SerializeField] private float bassTemperatureAmount = 12.0f;
-    [SerializeField] private float highTemperatureAmount = 16.0f;
+    [SerializeField] private float highSaturationAmount = 0.20f;
+    [SerializeField] private float airSaturationAmount = 0.12f;
+    [SerializeField] private float bassWarmthAmount = 0.22f;
+    [SerializeField] private float highCoolAmount = 0.28f;
     [SerializeField] private float hueDriftSpeed = 36.0f;
     [SerializeField] private float hueDriftAmount = 18.0f;
-    [SerializeField] private float snareBeatSaturationAmount = 10.0f;
+    [SerializeField] private float snareBeatSaturationAmount = 0.10f;
     [SerializeField] private float snareBeatHueAmount = 8.0f;
     [SerializeField] private float energyBeatExposureAmount = 0.25f;
 
@@ -53,39 +54,28 @@ public class FractalAudioDriver : MonoBehaviour
     [SerializeField, Range(0.0f, 1.0f)] private float debugSnareBeat;
     [SerializeField, Range(0.0f, 1.0f)] private float debugEnergyBeat;
 
-    private PostProcessVolume volume;
-    private RaymarchPostProcess raymarch;
-    private Bloom bloom;
-    private ColorGrading colorGrading;
-
     private float baseScaleBox;
     private float baseMinRadius2;
-    private float baseDegreeRotate;
+    private float baseRotation;
     private float baseLightIntensity;
-
-    private float baseBloomIntensity;
-
-    private float basePostExposure;
+    private float baseGlowIntensity;
+    private float baseExposure;
     private float baseSaturation;
-    private float baseTemperature;
+    private float baseWarmth;
     private float baseHueShift;
-
     private float huePhase;
+
+    private void Reset()
+    {
+        raymarch = GetComponent<RaymarchController>();
+    }
 
     private void Awake()
     {
-        volume = GetComponent<PostProcessVolume>();
-
-        PostProcessProfile profile = volume.profile != null ? volume.profile : volume.sharedProfile;
-        if (profile == null)
+        if (raymarch == null)
         {
-            enabled = false;
-            return;
+            raymarch = GetComponent<RaymarchController>();
         }
-
-        profile.TryGetSettings(out raymarch);
-        profile.TryGetSettings(out bloom);
-        profile.TryGetSettings(out colorGrading);
     }
 
     private void Start()
@@ -96,23 +86,15 @@ public class FractalAudioDriver : MonoBehaviour
             return;
         }
 
-        baseScaleBox = raymarch.scaleBox.value;
-        baseMinRadius2 = raymarch.minRadius2.value;
-        baseDegreeRotate = raymarch.degreeRotate.value;
-        baseLightIntensity = raymarch.lightIntensity.value;
-
-        if (bloom != null)
-        {
-            baseBloomIntensity = bloom.intensity.value;
-        }
-
-        if (colorGrading != null)
-        {
-            basePostExposure = colorGrading.postExposure.value;
-            baseSaturation = colorGrading.saturation.value;
-            baseTemperature = colorGrading.temperature.value;
-            baseHueShift = colorGrading.hueShift.value;
-        }
+        baseScaleBox = raymarch.ScaleBox;
+        baseMinRadius2 = raymarch.MinRadius2;
+        baseRotation = raymarch.RotationDegrees;
+        baseLightIntensity = raymarch.LightIntensity;
+        baseGlowIntensity = raymarch.GlowIntensity;
+        baseExposure = raymarch.Exposure;
+        baseSaturation = raymarch.Saturation;
+        baseWarmth = raymarch.PaletteWarmth;
+        baseHueShift = raymarch.HueShift;
     }
 
     private void Update()
@@ -140,52 +122,65 @@ public class FractalAudioDriver : MonoBehaviour
         debugEnergyBeat = energyBeat;
 
         UpdateFractal(kick, bass, mid, high, energy, onset, kickBeat, energyBeat);
-        UpdateBloom(kick, high, onset, kickBeat, snareBeat);
+        UpdateGlow(kick, high, onset, kickBeat, snareBeat);
         UpdateColor(bass, mid, high, air, energy, onset, snareBeat, energyBeat);
     }
 
-    private void UpdateFractal(float kick, float bass, float mid, float high, float energy, float onset, float kickBeat, float energyBeat)
+    private void UpdateFractal(
+        float kick,
+        float bass,
+        float mid,
+        float high,
+        float energy,
+        float onset,
+        float kickBeat,
+        float energyBeat)
     {
-        float targetScaleBox = baseScaleBox + (kick * kickScaleAmount) + (bass * bassScaleAmount) + (kickBeat * kickBeatScaleAmount);
-        float targetMinRadius2 = baseMinRadius2 + (bass * bassMinRadiusAmount) + (onset * onsetMinRadiusAmount) + (kickBeat * kickBeatMinRadiusAmount);
-        float targetDegreeRotate = baseDegreeRotate + (mid * midRotationAmount) + (high * highRotationAmount);
-        float targetLightIntensity = baseLightIntensity + (kick * kickLightAmount) + (energy * energyLightAmount) + (energyBeat * energyBeatLightAmount);
+        float targetScale = baseScaleBox + kick * kickScaleAmount + bass * bassScaleAmount + kickBeat * kickBeatScaleAmount;
+        float targetRadius = baseMinRadius2 + bass * bassMinRadiusAmount + onset * onsetMinRadiusAmount + kickBeat * kickBeatMinRadiusAmount;
+        float targetRotation = baseRotation + mid * midRotationAmount + high * highRotationAmount;
+        float targetLight = baseLightIntensity + kick * kickLightAmount + energy * energyLightAmount + energyBeat * energyBeatLightAmount;
 
-        raymarch.scaleBox.value = Damp(raymarch.scaleBox.value, targetScaleBox, fractalResponseSpeed);
-        raymarch.minRadius2.value = Damp(raymarch.minRadius2.value, targetMinRadius2, fractalResponseSpeed);
-        raymarch.degreeRotate.value = Damp(raymarch.degreeRotate.value, targetDegreeRotate, fractalResponseSpeed);
-        raymarch.lightIntensity.value = Damp(raymarch.lightIntensity.value, targetLightIntensity, fractalResponseSpeed);
+        raymarch.ScaleBox = Damp(raymarch.ScaleBox, targetScale, fractalResponseSpeed);
+        raymarch.MinRadius2 = Damp(raymarch.MinRadius2, targetRadius, fractalResponseSpeed);
+        raymarch.RotationDegrees = Damp(raymarch.RotationDegrees, targetRotation, fractalResponseSpeed);
+        raymarch.LightIntensity = Damp(raymarch.LightIntensity, targetLight, fractalResponseSpeed);
     }
 
-    private void UpdateBloom(float kick, float high, float onset, float kickBeat, float snareBeat)
+    private void UpdateGlow(float kick, float high, float onset, float kickBeat, float snareBeat)
     {
-        if (bloom == null)
-        {
-            return;
-        }
-
-        float targetBloom = baseBloomIntensity + (kick * kickBloomAmount) + (onset * onsetBloomAmount) + (high * highBloomAmount) + (kickBeat * kickBeatBloomAmount) + (snareBeat * snareBeatBloomAmount);
-        bloom.intensity.value = Damp(bloom.intensity.value, targetBloom, postFxResponseSpeed);
+        float target = baseGlowIntensity
+            + kick * kickGlowAmount
+            + onset * onsetGlowAmount
+            + high * highGlowAmount
+            + kickBeat * kickBeatGlowAmount
+            + snareBeat * snareBeatGlowAmount;
+        raymarch.GlowIntensity = Damp(raymarch.GlowIntensity, target, colorResponseSpeed);
     }
 
-    private void UpdateColor(float bass, float mid, float high, float air, float energy, float onset, float snareBeat, float energyBeat)
+    private void UpdateColor(
+        float bass,
+        float mid,
+        float high,
+        float air,
+        float energy,
+        float onset,
+        float snareBeat,
+        float energyBeat)
     {
-        if (colorGrading == null)
-        {
-            return;
-        }
+        huePhase += Time.deltaTime * (0.35f + mid + high * 0.5f) * hueDriftSpeed;
 
-        huePhase += Time.deltaTime * (0.35f + mid + (high * 0.5f)) * hueDriftSpeed;
+        float targetExposure = baseExposure + energy * energyExposureAmount + onset * onsetExposureAmount + energyBeat * energyBeatExposureAmount;
+        float targetSaturation = baseSaturation + high * highSaturationAmount + air * airSaturationAmount + snareBeat * snareBeatSaturationAmount;
+        float targetWarmth = baseWarmth + bass * bassWarmthAmount - high * highCoolAmount;
+        float targetHue = baseHueShift
+            + Mathf.Sin(huePhase * Mathf.Deg2Rad) * hueDriftAmount * (0.25f + energy)
+            + snareBeat * snareBeatHueAmount;
 
-        float targetPostExposure = basePostExposure + (energy * energyExposureAmount) + (onset * onsetExposureAmount) + (energyBeat * energyBeatExposureAmount);
-        float targetSaturation = baseSaturation + (high * highSaturationAmount) + (air * airSaturationAmount) + (snareBeat * snareBeatSaturationAmount);
-        float targetTemperature = baseTemperature + (bass * bassTemperatureAmount) - (high * highTemperatureAmount);
-        float targetHueShift = baseHueShift + (Mathf.Sin(huePhase * Mathf.Deg2Rad) * hueDriftAmount * (0.25f + energy)) + (snareBeat * snareBeatHueAmount);
-
-        colorGrading.postExposure.value = Damp(colorGrading.postExposure.value, targetPostExposure, postFxResponseSpeed);
-        colorGrading.saturation.value = Damp(colorGrading.saturation.value, targetSaturation, postFxResponseSpeed);
-        colorGrading.temperature.value = Damp(colorGrading.temperature.value, targetTemperature, postFxResponseSpeed);
-        colorGrading.hueShift.value = Damp(colorGrading.hueShift.value, targetHueShift, postFxResponseSpeed);
+        raymarch.Exposure = Damp(raymarch.Exposure, targetExposure, colorResponseSpeed);
+        raymarch.Saturation = Damp(raymarch.Saturation, targetSaturation, colorResponseSpeed);
+        raymarch.PaletteWarmth = Damp(raymarch.PaletteWarmth, targetWarmth, colorResponseSpeed);
+        raymarch.HueShift = Damp(raymarch.HueShift, targetHue, colorResponseSpeed);
     }
 
     private static float Damp(float current, float target, float speed)

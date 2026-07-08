@@ -1,133 +1,98 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class RayMarchCollider : MonoBehaviour
+[RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
+public sealed class RayMarchCollider : MonoBehaviour
 {
+    [SerializeField] private RaymarchController raymarch;
+    [SerializeField, Range(6, 64)] private int sampleCount = 18;
+    [SerializeField, Min(1.0f)] private float sampleRadiusMultiplier = 1.2f;
+    [SerializeField, Min(0.0f)] private float contactPadding = 0.02f;
+    [SerializeField, Min(0.0f)] private float separationAcceleration = 20.0f;
+    [SerializeField, Range(0.0f, 1.0f)] private float normalVelocityDamping = 0.65f;
 
-    public int nrPoints = 18;
-    public float colliderOffset = 1.2f;
-    public GameObject colPlane;
-    public GameObject DistanceSphere;
-    private DistanceFunctions df;
-    private RaymarchPostProcess cam;
-    private float colRadius;
-    // private float colHeight;
-    private Vector3 ro;
-    Vector3[] colliders;
-    private Rigidbody rb;
+    private Rigidbody body;
+    private float sphereRadius;
+    private Vector3[] sampleDirections;
 
-    // Start is called before the first frame update
-    void Start()
-    {   
-        cam = GameObject.FindFirstObjectByType<RaymarchPostProcess>();
-        df = GetComponent<DistanceFunctions>();
-        colRadius = GetComponent<SphereCollider>().radius;
-        colliders = PointsOnSphere(nrPoints, colRadius * colliderOffset);
-        rb = GetComponent<Rigidbody>();
-        // colRadius = GetComponent<CapsuleCollider>().radius;
-        // colHeight = GetComponent<CapsuleCollider>().height;
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        sphereRadius = GetComponent<SphereCollider>().radius;
+        sampleDirections = CreateSphereDirections(sampleCount);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void FixedUpdate()
     {
-        if (IsClose())
+        if (raymarch == null)
         {
-            Raymarching(colliders);
+            return;
         }
-        
-    }
 
-    // the distancefunction from the player
-    public float DistanceField(Vector3 p)
-    {
-        float dist = Camera.main.farClipPlane + 1;
-        // float dist = 0f;
-
-        // check modulor
-        if (cam.isModulor.value)
+        float worldRadius = sphereRadius * MaxAbsComponent(transform.lossyScale) * sampleRadiusMultiplier;
+        if (raymarch.EvaluateDistance(body.position) > worldRadius + contactPadding)
         {
-            p.x = df.mod(p.x, cam.modInterval.value.x);
-            p.y = df.mod(p.y, cam.modInterval.value.y);
-            p.z = df.mod(p.z, cam.modInterval.value.z);
+            return;
         }
-        // Mandelbox
-        if (cam.isMandelbox.value)
+
+        Vector3 accumulatedNormal = Vector3.zero;
+        float maximumPenetration = 0.0f;
+        int contacts = 0;
+
+        foreach (Vector3 localDirection in sampleDirections)
         {
-            Vector3 mandelboxP = (p * cam.mandelbox.value.w) - new Vector3(cam.mandelbox.value.x, cam.mandelbox.value.y, cam.mandelbox.value.z);
-            float scale = Mathf.Max(Mathf.Abs(cam.mandelbox.value.w), 0.0001f);
-            float bound = (mandelboxP.magnitude - cam.mandelboxBounds.value) / scale;
-            if (bound > 0f)
+            Vector3 direction = transform.TransformDirection(localDirection).normalized;
+            Vector3 samplePosition = body.position + direction * worldRadius;
+            float distance = raymarch.EvaluateDistance(samplePosition);
+            float threshold = raymarch.HitEpsilon + contactPadding;
+            if (distance > threshold)
             {
-                return bound;
+                continue;
             }
 
-            dist = df.mandelboxSDF(mandelboxP, cam.scaleBox.value, cam.iterationsBox.value, cam.fixedRadius2.value, cam.minRadius2.value, cam.foldingLimit.value, cam.boxBreathe.value, cam.myTime);
+            accumulatedNormal += raymarch.EstimateNormal(samplePosition);
+            maximumPenetration = Mathf.Max(maximumPenetration, threshold - distance);
+            contacts++;
         }
 
-        return dist;
-    }
-
-    void Raymarching(Vector3[] rd)
-    {
-        ro = transform.position;
-        int nrHits = 0;
-        
-        for (int i = 0; i < rd.Length; i++)
+        if (contacts == 0)
         {
-            Vector3 p = ro + Vector3.Normalize(rd[i]) * colRadius;
-            // check hit
-            float d = DistanceField(p);
-
-            if (Mathf.Abs(d) <= cam.minDistance) // hit
-            {
-                // Debug.Log("hit" + i);
-                nrHits++;
-                // collision
-                SetColPlane(rd[i]);
-            }
-
+            return;
         }
-    }
 
-    private void SetColPlane(Vector3 hitPoint)
-    {
-        Instantiate(colPlane, hitPoint + transform.position, Quaternion.identity);
-    }
+        Vector3 normal = accumulatedNormal.normalized;
+        body.AddForce(normal * (separationAcceleration * (1.0f + maximumPenetration)), ForceMode.Acceleration);
 
-    // checks if the player is close
-    bool IsClose()
-    {
-        float d = DistanceField(transform.position);
-        // Debug.Log(d);
-        // DistanceSphere.transform.localScale = Vector3.one * d * 2; // debug distance sphere
-        return d - (colRadius * colliderOffset) < cam.minDistance;
-    }
-
-        //creates a fixed number of points on a sphere
-    Vector3[] PointsOnSphere(int n, float b)
-    {
-        List<Vector3> upts = new List<Vector3>();
-        float inc = Mathf.PI * (3 - Mathf.Sqrt(5));
-        float off = 2.0f / n;
-        float x = 0;
-        float y = 0;
-        float z = 0;
-        float r = 0;
-        float phi = 0;
-
-        for (var k = 0; k < n; k++)
+        float velocityIntoSurface = Vector3.Dot(body.linearVelocity, normal);
+        if (velocityIntoSurface < 0.0f)
         {
-            y = k * off - 1 + (off / 2);
-            r = Mathf.Sqrt(1 - y * y);
-            phi = k * inc;
-            x = Mathf.Cos(phi) * r;
-            z = Mathf.Sin(phi) * r;
-
-            upts.Add(new Vector3(x, y, z) * b);
+            body.linearVelocity -= normal * velocityIntoSurface * normalVelocityDamping;
         }
-        Vector3[] pts = upts.ToArray();
-        return pts;
+    }
+
+    public float DistanceField(Vector3 worldPosition)
+    {
+        return raymarch != null ? raymarch.EvaluateDistance(worldPosition) : float.PositiveInfinity;
+    }
+
+    private static Vector3[] CreateSphereDirections(int count)
+    {
+        Vector3[] directions = new Vector3[count];
+        float increment = Mathf.PI * (3.0f - Mathf.Sqrt(5.0f));
+        float offset = 2.0f / count;
+
+        for (int i = 0; i < count; i++)
+        {
+            float y = i * offset - 1.0f + offset * 0.5f;
+            float radius = Mathf.Sqrt(1.0f - y * y);
+            float angle = i * increment;
+            directions[i] = new Vector3(Mathf.Cos(angle) * radius, y, Mathf.Sin(angle) * radius);
+        }
+
+        return directions;
+    }
+
+    private static float MaxAbsComponent(Vector3 value)
+    {
+        return Mathf.Max(Mathf.Abs(value.x), Mathf.Abs(value.y), Mathf.Abs(value.z));
     }
 }
